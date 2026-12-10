@@ -329,14 +329,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tx-confirm{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap}
 .tx-confirm span{font-size:10.5px;color:var(--coral);font-weight:600}
 
-/* 내역 표 — 일자 · 잔여 · 선수 · 잔액 */
+/* 내역 표 — 일자 · 선수금 · 누적 */
 .ltable{display:block}
 .tnote{margin:0;padding:1px 15px 9px;font-size:10.5px;color:var(--ink-3);letter-spacing:.01em}
 .ttable{width:100%;border-collapse:collapse;table-layout:fixed}
-.ttable col.c-date{width:23%}
-.ttable col.c-rem{width:25%}
-.ttable col.c-in{width:26%}
-.ttable col.c-bal{width:26%}
+.ttable col.c-date{width:26%}
+.ttable col.c-in{width:37%}
+.ttable col.c-bal{width:37%}
 .ttable thead th{
   padding:7px 6px;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--ink-3);
   text-align:right;background:var(--surface-2);border-top:1px solid var(--line);
@@ -1384,7 +1383,7 @@ function renderList(host, txs, opts) {
   var table = document.createElement('table');
   table.className = 'ttable';
   var cg = document.createElement('colgroup');
-  ['c-date', 'c-rem', 'c-in', 'c-bal'].forEach(function (c) {
+  ['c-date', 'c-in', 'c-bal'].forEach(function (c) {
     var col = document.createElement('col');
     col.className = c;
     cg.appendChild(col);
@@ -1393,7 +1392,7 @@ function renderList(host, txs, opts) {
 
   var thead = document.createElement('thead');
   var hr = document.createElement('tr');
-  ['일자', '잔여', '선수', '잔액'].forEach(function (label) {
+  ['일자', '선수금', '누적'].forEach(function (label) {
     var th = document.createElement('th');
     th.textContent = label;
     hr.appendChild(th);
@@ -1401,18 +1400,17 @@ function renderList(host, txs, opts) {
   thead.appendChild(hr);
   table.appendChild(thead);
 
-  /* 날짜 오름차순으로 잔여(직전 잔액) → 선수 → 잔액을 이어 계산한다. */
+  /* 날짜 오름차순으로 선수금을 더해 누적 잔액을 계산한다. */
   var running = 0;
   asc(txs).forEach(function (t) {
     var amt = (t.type === 'out' ? -t.supply : t.supply);
-    var rem = running;
-    running = rem + amt;
-    table.appendChild(txGroup(t, rem, amt, running, opts));
+    running = running + amt;
+    table.appendChild(txGroup(t, amt, running, opts));
   });
   host.appendChild(table);
 }
 
-function txGroup(t, rem, amt, bal, opts) {
+function txGroup(t, amt, bal, opts) {
   var isOut = t.type === 'out';
   var tb = document.createElement('tbody');
   tb.className = 'tgroup';
@@ -1432,10 +1430,6 @@ function txGroup(t, rem, amt, bal, opts) {
   tdD.appendChild(d);
   tdD.appendChild(w);
 
-  var tdR = document.createElement('td');
-  tdR.className = 'c-rem';
-  tdR.textContent = fmt(rem);
-
   var tdI = document.createElement('td');
   tdI.className = 'c-in' + (isOut ? ' neg' : '');
   tdI.textContent = (amt > 0 ? '+' : '') + fmt(amt);
@@ -1445,7 +1439,6 @@ function txGroup(t, rem, amt, bal, opts) {
   tdB.textContent = fmt(bal);
 
   tr.appendChild(tdD);
-  tr.appendChild(tdR);
   tr.appendChild(tdI);
   tr.appendChild(tdB);
   tb.appendChild(tr);
@@ -1454,7 +1447,7 @@ function txGroup(t, rem, amt, bal, opts) {
   mr.className = 'tmemo';
   mr.setAttribute('data-id', t.id);
   var mc = document.createElement('td');
-  mc.colSpan = 4;
+  mc.colSpan = 3;
   var memo = document.createElement('span');
   memo.className = 'memo';
   memo.textContent = t.memo || (isOut ? '선수금 차감' : '선수금 적립');
