@@ -188,6 +188,22 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   font-size:12px;line-height:1.5;
 }
 
+/* 새 배포 반영 안내 (로컬 수정본이 있어 자동 반영을 멈춘 경우) */
+.build-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 0 12px;padding:10px 12px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--gold);color:var(--ink);
+  font-size:12px;line-height:1.45;box-shadow:var(--shadow);
+}
+.build-banner span{min-width:0;flex:1}
+.build-apply{
+  flex:0 0 auto;height:30px;padding:0 13px;border-radius:9px;
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--sel);color:#fff;font-size:12px;font-weight:700;letter-spacing:-.01em;
+  transition:transform .1s ease;
+}
+.build-apply:active{transform:scale(.97)}
+
 /* 통장 커버 */
 .cover{
   position:relative;display:flex;overflow:hidden;
@@ -590,6 +606,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     </button>
   </header>
 
+  <div class="build-banner" id="buildBanner" hidden>
+    <span>새 배포 내역이 있습니다</span>
+    <button class="build-apply" id="buildApply" type="button">반영하기</button>
+  </div>
+
   <p class="ro-banner" id="roBanner" hidden>보기 전용 화면이에요. 잔액과 내역은 볼 수 있지만, 여기서 고친 내용은 저장되지 않습니다.</p>
 
   <!-- ── 관리자: 전체 ─────────────────────── -->
@@ -902,14 +923,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    · 이 안에는 평문 이름도, 평문 비밀번호도 없습니다.
    ════════════════════════════════════════════════════════════════ */
 /* @@INIT_START@@ */
-var INIT_DATA = { admin: 'eyJ2IjoxLCJpIjoxMjAwMDAsInMiOiI4NmtsVHVKbXY5MlhNQ1MrVU1VNkFRPT0iLCJuIjoiTkVVcEF4Mys1cUFmcUh1WCIsImMiOiJrMW4xcGxuOWp6K1VGZTNSYjByQWhSTTZsWWFvMWlvMVdzNjhqUXBZcW9ZUFAyTnlnak0vcU1KNUZweHRVTkE3dGQwWXhhd2ZXc1Axc3RKUmJtczJ3VnFUbWRYYSsrTjB0YjZvUHYwUitPbjR6Y3Q5V3duaVhtcGRwdVdqTlI5RllRYmljc2VTeHRMRnRMazVRNFo5V21FWXNkSGJWTldYMmdPeGRJQzExSlFreUQ5WFdvMnJWK1pWNzV2NlFUc0VIZzdLQngvV2xtU3NrQXhXcEFlZEFkYjNnc0dCQklxMVFoYzlVR01lTDdtdlZCVm1XMlhJZC9lWmNCckdnNTQ1b29SaHAyVlJLRDRQbm5xYnFkWEx6V3dLcHNvKzk2b0g2KzJQakdsM0JsQ0QzTG92R3dpenNXOU1TSStDQ29MYWJmYWtnVElxZXZFVnN4cXBJSFdsV0RxUEVmM1Q1dmNlYkVlc2FHRUtyRWMwbmxUeE9XRUdzeGs1eGkxZHEzUWs3d2Vsd0puRkdZVWE1QVNnVzFSc2ZtV1BLaHppS1dYWUZHekMrb1k3ckFIZVBuWnB4TG04T0VicXF2b3JTV25nWjdpTGI4aVNWNyt1dWFaOVJ3Y1JHUUVmMUtnTEJiNWM4Zm4zMy9LeHhHZEJCZVU4aG5mZWxrQmF1b1RYMXJlUkFmcjVlakFZOE9keXBIWm5vNDZPYVhWSXFoNmRGazFzclVOSjNpMm12S3NxNVJDcGw2YTZSZFZoSzVZQ2RUNHRMMUFEQURTekZFVnJsNk1hZWR4N2dkSk1MamEwMzlua25LSU9JazI4WUdJbStZWnF3MzFiYXdEZDg5N2pNL2ZhTkM1RXNjZVI1dFZUMDF5Q3MxUnU2TWNtR1JmK1kwNzJSMzgrRWRnM1YxL2cyTnE3azFXc1d4Zk5MUDRjVXorQXhkSkgvQ3czY1grN3hVZUJwaFg0NzhZNjh0V0xsU0ExWE1XcFZpRDFIeUQwekM1ZCtPbnNqT2dTcW5vS3owc1lMdGlWQlk0VmNjdk55Ky9rRUZUMjdiTUNkRGdBUldNWkUxVHkwa2Fhdk8vVXgxTjg3QTVsbW8wNXFYK3U0dlhOWjYrU05RVGdhMFhhTEhxY3U2eUkrWDdXRDZRTFo3STg4ekx1aFAyTUJTVHJlcTFubWRPbElOZHV0a0tJeFJFb2dITi9NdUtiQ1hsSkUrMFpKTkpyaG1CUnJkZ1VZNkdKVGIrcllqaEV5Q2pzUVJTaWtQT2FMOUNNQzB4RFlEcHh0b0xWVjZ6UHpsM0FMYUVvcHFSRFpmZlNqWFdXaFZVTFVaSXhRVy9VOVE3WC8zR3RCVVFyd0pIQzc5VTlTZXlIY2hzazJzME5nUlYwaHJraERZam1uNU43Vms1K3NhQjZvcWxMOXQvRzcvNktJN2tIbkM3UUxJRHR4aDZ6cU9LY1hNR1FrVWkzbjBsMXBVNndtMDNmQXY0clp5R0lvWWs5L1JHUUFLMzFVOC9Ca2pYNmwrclFKNXBlSUhUUUtpenlVb2lYWis1NFpBOCtUNHZFckozK3JESlZ5MG0zSjcxUDFRTXBnODU1TWRuMzFVN1pmWThlbGx1WUhXUXc3YzFRWGplZ09LZlFQaG5IQjV1VitxeHA1Z09Icis0cnFnRzRkeklzREdVYmV3Q2JOd0c3ckRUY1VUMVpyTjRmcHd0YW5xQ09Vc1VXeFlZRHlVcHJoemxSaERydkd3ZndtbStXZWFLcWxsNTMxNjNCaUR2MTJkaHVYTmk0YUJ0eks5STJFNjg5c2pJdVNnbzlDQ1krZDVxYm5LWHdwRzR4dmNJQXp5YXVLQk44VzllZ2I4SG1NWHY4RExyQ0tSMHcwMkJMRGdVbjdzamJoRVFhVi9nYmpYajlEVDRRTm0xRzYycjJqTEJUUnZ6MEozdWJYR1k3NWo2TitFTEZPWlJYWkw2MERLei90MWtPaUFpbnJKSkhscjRrTlEyY3NBeGxkdzlEU3dYR3VFQXRZYVRiRTdHTkYySEh2Y0ZIMkJHVjVuTXhGUT09In0=', people: { '1ae3d35454b6ddf2': 'eyJ2IjoxLCJpIjoxMjAwMDAsInMiOiIvS2JDNzdKSWNESEd2QXBNT3IyRk53PT0iLCJuIjoiS01sSHlJMnh4SjBHT0x1LyIsImMiOiJjc3JWa2VpNDN0LzZMeitPYnFQRkJLL2kwSEZKcVg3bFNQTklmZUNGb3dBQUZQZlYxa3gzbUpEOE0rMENaWDQrUXVsM1U5U1E0RjhtQk1UY1VaczNiQXlpdktJNEFUZXJNSGp4bHd5TVZtWHpyRzhmTVRxaENVWU1LdDdHRWlUTnl3TXdqelh4S3BUMHJWblJqZS9BaXpOdWREemZvVmQySk5UWGpZUFVlVW1Ic2lyUHgzNjdFZExDQUtRVjltZDdWQ1hxWU9pM0tmOGhJd0tSeXJRWjFEeVB2RkpORFVDMEMxdG1kMi9UZ0FMR1ErL0FJVEdhN2t1QmFVaXpGWnc4STNJLy90T3NqdTgwUnFLdHcybUFOK3M2cG1VNVN5bWxFSUN5NXdrZkdiS2VMTDFBYnNVdHpQQkFTSUJYdXZqR2EwWEVFbWVkNkpDV0lMWEVQdmdUeUIrSk1QeXBGNWh4eklZTUM2VFBaLzFLdU1iNHRtY2plRHhCdEtZM1JwVW50MTZ0eGt3NUtoRytxOEE3V1F6bmE1T08yZzdOY296ajNaVUtFZUZFNWNtalRqZzVhdG51UC9FNXJkTXBaVUdsbkFNb3RQYnJNTThZcjlwSkk4d1B6VGlTYU8vTmdPTWJFSldyaDFnZngyS3RSZUY2VlNnZGxhNGRNWGJQZlBZQzdmYlBpYVUxU1ZFd2pHcnFDR3djcG9ZVDNURHd4NjRzTnpweGFiTG82L1Y1QXZOMGFuY29hNVg0U2t2Mm5OaWNqeFJQdjgzMFQvbEpSQXlmeHdOWnpGaC95MHUyanN3TmhTWUdrZjJnZi9QbWhUa2hEd1hISVg3U2N0ZG1MUnlFUC9aT1B0MXZtcERJRndiUHFxRVhpSHpBZFpCQ3NwbzBmbEZ5ajh3RzUreGNlMmR3TXBiUm1ERTJRLzBxM21NTUo1ZkxvclJiVWpKWXo3enE0LzZZVUFzOFpvNHNQeU9HSGxXNnNJOTZuZnh0YTlTaVN3dnFEMmhPUE0rOEFPekhQTkhNeGJqQkJBWXhWV0trS3ZZQXhXYnYvcGZtWVFFZG5IMnl4ZW1zZUNTN1J0RVZ0c2pUcU9VeENreWVzMEpBQ0IwbTdjdEttWkZ5YzdtNWtvWEFIeGRSRVlKclpKbHBNdURrMWJxbkdwaWpkajFJdEZCV1kyWkZmbU42OFlhRExjeVl4dmZSNUF4Uy9jQksyZkE3ODdsL3VvS3RBSkRKSWJWNGFaeU91VTFzZ0dNWlBVKzF5bUI4UjV3eHZOOHlMdTh5NnhwUFpFcG1aTTJ4a1pURFB5dnBUTE9UbW1Fa1JxMlh1V0lkSS8zb1F2TDFvODVFcWU0TjlLMVNFbllWQkhDeGhVaEh2aWM4VHhSTmtUKzVVWE1nVWVvWi9xdWk0aTRRR25SeDRkckFja0VFd3IwdmFKMVcxdjdtbnlRbU9rMzhBNGxpVk02d0szcDIvaURhZ3hFMmx3Wis1QUlDOEVLQUE5QnRSUHdPVHpjUlNpaVlpajY3NlcrTDNMbTJxWVZ1clNkWXB3ekM3N0VXd0VDY2tjZUd5bFBjRlJXZ2s1ekRPSkVSQXlGblRVSkNvYUExQXJCM214WkttWlgwbEdNU2JrTDVvMHhsWXR3VnVscWxlc3hPIn0=', 'afe487f70226859f': 'eyJ2IjoxLCJpIjoxMjAwMDAsInMiOiJ2T3FuOVdvWUNBc09IdHVhazk5a3Z3PT0iLCJuIjoiRmFCV0o2bzQxNEVMSkxDcSIsImMiOiI4VEp0eGgxbmcvVS9XbGpZTEU4cFhYbnVwRGc1cmFKVkRoa3NNc2dpS3AvbnoxU1hneU9sc2orMStobC9aTlAvb0hPL1B1ZlhSU2J4MEtkVDlWMEVMUzFOdTZqd1JVMFNqODlTNGUyQUJ3PT0ifQ==' }, dec: 'eyJ2IjoxLCJpIjoxMjAwMDAsInMiOiI5OWZrM0dwNy8ybFNtVEVSdHhUZ0JnPT0iLCJuIjoieXIwTUUzMm14RU1zOUcybSIsImMiOiJpKzU5VVllSEQzSFUrRmo4cVlzemdhdkNsQ09yRU56ZTltT2ZaTFU9In0=' };
+var INIT_DATA = { admin: 'eyJ2IjoxLCJpIjoxMjAwMDAsInMiOiJ0L29wTm14UlFGblFtbXRIUGtYUXF3PT0iLCJuIjoiOG0vdDNKd2xrTGNzcWdjcyIsImMiOiJHd0owZFRiWWRhdDlPdjZPZ3ZrcnZGZzZJUnNhQjJ0d0dLdXFDMkFOcWVLaFpiYnJUWExnVk1iR3RkVzgvclpCN1ZPMjd4Rmh0QTBlSGpBMlhoVVZkd2hrdjRUK3BuK3RnNTdDK280WndwdUxtcSt0V21yQWxiSXFqK2d3V3ZQVkNkMnJ1VlhaeVg4dVNSMU1lSzlNSkwwSlM1U3E3ZC9JZHN3KzExbjdGQ3hDMUt4ZDRFOFBFWUZZL1RSRUl1Z3lXcy9ibGFEaHVma2lXeERmV2UzNE9HUGpMRCtFYzdISTdjV1lDMURaRXZJSlBhUElIUkwxNnQwMUNvd21TZ0hMTkF6c0tqTVFNb3lrMEVrMlpKSkRGZWh5QkNlRTBoMkRFcWR3d29IVVpXYzlnUTBFd0ZXWjdJWlp0bHB5ZE8rUDFyUTlXcjZ4a3JpVUNONUFEMU9CYk01WmdaaEo1UFp6eXNQL1pzb1A5dmk5TXNGVHEzK21yU1NKamxPV2t4QlZ2eE15S0x6a2lDdWp4RHZ2Tk9IRktYZG1IdzlQTG9vclhOVUVlcVdIR2MrMWliZWlER0VYUEFmUGhOcW5lWlErNUFmMk90QklPYWtGbUtRcC9nTnl6ZVdGeGR0elN0bTBGYzhTbjR1cFlqUFM3MU96Nm1zSGcrQ1JxWS9Vc2JBQWtjSXRoaXIxSk4xdVUzQUpxVHdHYzkxM2M3L2gyNlp3WWY3YU1JWUlYenlLTDRXRXNDcUU1OHFjSndMdUxDMEtyM1ljWEdSdW1Ja0EvcmZid1FiZWpmSUlkd3pYaE1FYXBhUU0rZG80VWU2czdzc01rRXp6WFpENGtQT01IOUlyWFBEWkQyY3QxMG5hS1NoZ3YxN201Y3A0NFJjMEVpYTFoNG9kRXQ4eXVvcllaQVdMcEpGdnVjaWxtVEFIRUpEV2dTbnRxZWNnS1cxbUwwRjlwNC8rNnpvbE56VnZSNnJCT3lYWUovMG9FYTR1aUpkRzR1Z2Q2elB0b1hJcXIzbW0xM0FtRHljNE1lS0EwYU16aXR0SXRKdloyRFg2NU5oakFRUTBKNlRHL1hVVjVTbUtFdGdWNTMwMzZERjNhS1hMRGZVVDU0eFR2dGltZWtVN0xVcDFSVFJ1aDRzN2NoUTRTcCtFc2tyUkpZVkdwcGFCbHY4b055Nm1IdFpYUUs0bU9hNkJTcTBaM0YyaHNJUm1ZRUcwTUtSMnhsV0dqZ2ZUVkZ4YkNBQ0I1WnNJOVVZT3BiZlB4SGpnYkhtcjEwS3dEVGd2VE5SVmRXeDBGMmNzNmVUckxmaWd4N3g1YWErOVNKRlZGTmE2ajY5WUFwNWxaT3RmOGQwb2FSdjVRVXI5QjFwaGtVRlk2NTR6ck8vdDNXM3V4TnZuQzlsaTI0MEhpeE1xZlNra3FWRTdyamNnSnFTMDhVZTJ3RWI5ME9rak9HVEkwTzh3cmVka1pKTHN3dklpNU9IQTlLc0JFalFQcnE3ZGdIR2o1K2NtRThwYmlCSFRpNXh2Nmd4czRDaGJmdHFOUS9tZGMya2c5UVhQYTVIQ1hPSGdpTjZUUnJjWGhkNW1aQWlvMzNRSUJxOUdMekYvSkE0emVmTjlTcUZsZ2pEelhrRzdDYjluNFg1dnpQVDV0eHgzVEdrcG44WVc4Uk9MbWZGUWFHZFE5SVJIZ2dkN2J2ZmZGd1VCVmhvYXg4T0NNeVBHdU9iZXIwSDhpV0tuRTVGRTg3TWErUmxiby9TY2N1VEt0ckJBajJseW1xeHZFQ1Y5QURSbUwxUmFoNTM3OVREUHZ1eUtkRURWNVVqV0lZa3JDNWVRd0Vpd2F4VUVGdDFQdG9UNk5SZXBlaHh3cUxVc2dQbE1pTStTbE04UUE4ZjkxWWpCSUJhU0pxTThoakpoUGJYeStJcEY2NFVURDdNenQ1c2l1d2NZclRVdWJ5b1JodE91M2E3ZCs2WkhiSjhuc3c5S05rRm5QUzI3dTZHTFpUZ2ZUTkpPUnBYWXF4MzJ4WndtWTR6MGZRT2F6d2g5R3N0aitNOEtWUT09In0=', people: { '1ae3d35454b6ddf2': 'eyJ2IjoxLCJpIjoxMjAwMDAsInMiOiIrUER1a1RIM29SckMvWno5aTZnT2RRPT0iLCJuIjoiZ1M5cWlpYm9PVlpNNExpeiIsImMiOiJ3VW8yNGs0eVJxU05xdTBYbmtxRFVaWFBiMGxzbTZXcTlPRmZjUHF1c3d6ckJ1YkZmMFloQlRlSWFnQlhWYWdZck9hcUgwaDJxWTRIM1NycFBkWko2OVJlMmpyUUIzYVlHbGIvYmdoRi9kMTVLdmtLNE05RW9IcDh1QkhCOHpvY3djY0hSVzdaancyQVdQeGtGMk5tOWt0ZXVZalU2em5hUnA4ZWFackR1UTNSZGJIYytCaUZ0cEo3cjl1V1E0NVBLZ0UyOFNPZkZrekR0bWpjRmVzSFBQUndiRjNlL0RFMUdHdTAwbGU5K3Zvem41WkZvVkhrK25lN2haNmFpWEFiRnhHcmZySWVHWXhEUEJYcVVEMzIrQWlLR1p2aVJpN1lyZUxZYjZpOTBNdDNOTE5wdnZ3dmlJVDRlT0t4RzluS3p4dDd2cDl6RGEzOElJWnNuYlp4ck1nVFI3R0MvNERWMmFDcWdBb3B2MyttZ0NJL1ZCUEtZWUFCd1hyLzg2aWhnSExQVWl5cWV4R2lzQVc2R0FDYVBBR2s5WDhtNy9iNW81cjRnVk04ZGlXUy82VWU4L0s5YnpmZytDeHlsTG5HTlZqdWxIdWg1cElHaVN3eTF4ajU3UElpVnhtUnJ1VWRIT2xnU0c0dktNdlIyamVtNG9Kb05JU2prMGdaZ3J6WEFROTVITy9INWlLcmprNk5rY3BrbFVXSHFtbnU4SHFBOS85RDlBNi9QUWc3eEo4K0xjQVJjSG5SYXp6eXpsdGo2N0c3WlAyWDZML1c3YVVxMEpZQi9vRUpKLzlvRzJzVVpoK3AxN0I3TmprTXk1bi9FaDlIbXdiOTZhQ2p1UWJncXNXbHFwbGRsQ3ZaR0hsUlNMWGVzUzYzTlBSdmtOSTdTNy83R1lJQmJJR2JFRC9GaVpHWDQ0b0cyLzh2QzRiOUg1NytMUlRwdEducTV4MzYreEk3WVYwYzBsbGNFNDlHTmh2OWc0UEp6Y0VkS1I4LytyYm9IaS95enZCVkZBSXdlTnZjZllpV0JDSW5UcDNhYkRaRllHRHpDSWJvaVF4cjNHWjBjVktiUjNtTEdSbm5JVFFJYnN1OGdWVndwbVdtRUhhRkdTMFo0MHFXYm5WOFZ4bTdxRGhZeW5UcU1zdzdZSEZGQTUweFVSVFBycFhKTlErK2RxbTlaczdDK1M1WWhLNFJmaVhTZzF1dDRVRUJoaHdFNTBncFMrWW5mUXVNbmRrZHVINkVIWG00U3VDT0RIZWlYUHJUN0Y4dEsyVmp2Z0VkRCtId1NpOXptWjFKZDZZcU1ZNkZUUDZ2cm1nT1VIeldRSzhCcS9obWVNaDRnSEdWVUh4OVJZODViVFVyMllXN0ZUSkdMTjhQNko5VU9xNFpScnRjWXB0aDNRSkRYQjh4WVFiTkFmYURoZENHNHVRUXFEcjBDSExTaGQ2S0NrVkRlR3RiaVpvVlJiOVRYQVY0amlCVWp3endxNERaVVFiK255Z0lHSGIvVHVDU09MNHJsL2ZnR0l2cGVpVndqUTUwL0QvUVY5RDF5ZXJJdXpPWVYwQy9xSXh2YWpiZFRHczNLTDlhTmo3T0ZsQ2VxYVhIeEpkTEZaVUZNSU95REEzUEQ0QVl1dXF4N3FJbWswZFZsRzRHIn0=', 'afe487f70226859f': 'eyJ2IjoxLCJpIjoxMjAwMDAsInMiOiJIS0tsa2pmOXlhTGVPZXIxL01DWGRRPT0iLCJuIjoialRidTNHYXdadXVPRk1CdSIsImMiOiIxRlJIY0NkT20vOEJhUWZrb1RoeG5hS0NoY0ZnRVRvWXY4VXkwK1BZbGd4WmswbmV6WnZKVURXeHcwMmhSVm1wRFY5TkVnTG9rVXBwMGZqT3kvSzUrMEwzYi9HL2ZyNGdMZjY1cCs2RVpRPT0ifQ==' }, dec: 'eyJ2IjoxLCJpIjoxMjAwMDAsInMiOiJDd0xFQmNuMk82VWx6dHo0cXdmVkJ3PT0iLCJuIjoiUm1heDFZNGNsS0RVOVFxRSIsImMiOiJoQzNTbDhTQmFGMkVoeWh1OUFCbGJpbitqS1NCTjdCT2czZENXMkE9In0=' };
 var ADMIN_HASHES = ['7640da40298286a6'];
-var BUILT = '2026-12-11 11:56';
+var BUILT = '2026-12-11 12:12';
   /* @@INIT_END@@ */
 
 var PK = 'treasure_p_';
 var AK = 'treasure_admin_v1';
 var OFF = 'treasure_off';
+var BUILT_KEY = 'treasure_built_v1';    /* 이 브라우저에 마지막으로 반영한 배포 표시 */
+var DIRTY_KEY = 'treasure_local_dirty'; /* 관리자가 이 브라우저에서 직접 고친 흔적 */
 var PIN_LEN = 4;
 var MAX_TRIES = 5;
 var COOLDOWN_MS = 30 * 1000;
@@ -922,6 +945,7 @@ var S = {
   person: null,    /* {hash, key, bundle, data} */
   viewId: null,
   readOnly: false,
+  pending: false,  /* 새 배포가 아직 반영되지 않았고 로컬 수정본이 있어 멈춰 있는 상태 */
   busy: false,
   tries: 0,
   until: 0
@@ -1018,13 +1042,69 @@ function probeWritable() {
     return ok;
   } catch (e) { return false; }
 }
-function seedMissing() {
-  if (INIT_DATA.admin && !lsGet(AK)) lsSet(AK, INIT_DATA.admin);
+/* ── 새 배포(INIT_DATA) 반영 ─────────────── */
+/* 배포본의 모든 상자를 저장소에 그대로 심는다. 심은 키 개수를 돌려준다. */
+function seedFromInit() {
+  var n = 0;
+  if (INIT_DATA.admin) { if (lsSet(AK, INIT_DATA.admin)) n++; }
   var ppl = INIT_DATA.people || {}, h;
   for (h in ppl) {
     if (!Object.prototype.hasOwnProperty.call(ppl, h)) continue;
-    var k = PK + h;
-    if (!lsGet(k)) lsSet(k, ppl[h]);
+    if (lsSet(PK + h, ppl[h])) n++;
+  }
+  return n;
+}
+
+function pendingBuild() { return lsGet(BUILT_KEY) !== BUILT; }
+
+/* 관리자가 로그인해 있을 때만 화면 위에 '반영하기' 버튼을 보여 준다. */
+function paintBuildBanner() {
+  var el = $('buildBanner');
+  if (!el) return;
+  el.hidden = !(S.pending && S.role && !S.readOnly);
+}
+
+/* 페이지를 열 때마다: 이 브라우저가 아직 반영하지 않은 배포(BUILT)면 INIT_DATA 로 갱신한다.
+   · 이 브라우저에서 관리자가 직접 고친 내역(treasure_local_dirty)이 없으면 → 바로 덮어쓴다. */
+/*   (한 번도 연 적 없는 브라우저·옛 버전 키가 없는 브라우저도 자동 갱신된다.) */
+/*   · 로컬 수정본이 있으면 → 덮어쓰지 않고 '새 배포 내역이 있습니다 · 반영하기' 버튼을 띄운다. */
+function seedMissing() {
+  S.pending = false;
+  if (S.readOnly) {
+    /* 보기 전용(저장 불가) 화면 — 저장소를 덮어쓸 수 없으니 빈 키만 채워 본다. */
+    if (INIT_DATA.admin && !lsGet(AK)) lsSet(AK, INIT_DATA.admin);
+    var ppl0 = INIT_DATA.people || {}, h0;
+    for (h0 in ppl0) {
+      if (!Object.prototype.hasOwnProperty.call(ppl0, h0)) continue;
+      if (!lsGet(PK + h0)) lsSet(PK + h0, ppl0[h0]);
+    }
+    return;
+  }
+  if (!pendingBuild()) return;            /* 이미 이 배포본을 반영한 브라우저 */
+  if (lsGet(DIRTY_KEY) === '1') {         /* 로컬 수정본 보호 → 버튼으로 */
+    S.pending = true;
+    paintBuildBanner();
+    return;
+  }
+  seedFromInit();                         /* 옛 저장값 → 최신 배포본으로 덮어쓰기 */
+  lsSet(BUILT_KEY, BUILT);
+  paintBuildBanner();
+}
+
+/* '반영하기' — 배포본으로 갱신하고 로컬 수정 표시를 지운다. */
+function applyBuild() {
+  if (S.readOnly) { toast('보기 전용 화면이라 반영할 수 없어요'); return; }
+  seedFromInit();
+  lsDel(DIRTY_KEY);
+  lsSet(BUILT_KEY, BUILT);
+  S.pending = false;
+  paintBuildBanner();
+  if (S.role) {
+    /* 메모리에 든 옛 상자를 버리고 새 저장값으로 다시 들어오게 한다 */
+    lockUp();
+    setMsg('새 배포 내역을 반영했어요. 다시 로그인해 주세요.', true);
+  } else {
+    toast('새 배포 내역을 반영했어요');
   }
 }
 
@@ -1140,6 +1220,7 @@ function unlocked() {
   $('lockName').value = '';
   $('lockPin').value = '';
   $('roBanner').hidden = !(S.readOnly && S.role === 'admin');
+  paintBuildBanner();
   render();
   window.scrollTo(0, 0);
 }
@@ -1168,6 +1249,7 @@ function lockUp() {
   $('viewAdmin').hidden = false;
   $('viewAdminPerson').hidden = true;
   $('viewPerson').hidden = true;
+  paintBuildBanner();
   document.body.classList.add('locked');
   window.scrollTo(0, 0);
 }
@@ -1560,6 +1642,7 @@ function commit(mutate) {
     if (!lsSet(AK, b64)) throw new Error('write-admin');
     S.admin.data = next;
     S.admin.bundle = b64;
+    lsSet(DIRTY_KEY, '1');   /* 이 브라우저에서 직접 고친 내역이 있다 → 새 배포 자동 반영을 멈춘다 */
   });
 }
 
@@ -1893,6 +1976,7 @@ function bind() {
   $('lockName').addEventListener('input', function () { setMsg(''); });
 
   $('lockBtn').addEventListener('click', lockUp);
+  $('buildApply').addEventListener('click', applyBuild);
   $('addPersonBtn').addEventListener('click', openAdd);
   $('syncBtn').addEventListener('click', syncAll);
   $('backBtn').addEventListener('click', backHome);
@@ -1962,9 +2046,10 @@ function backHome() {
 /* ── 시작 ─────────────────────────────── */
 (function boot() {
   S.readOnly = !probeWritable();
-  seedMissing();
+  seedMissing();          /* 새 배포(BUILT)면 INIT_DATA 로 자동 갱신 */
   bind();
   $('roBanner').hidden = true;
+  paintBuildBanner();
 })();
 </script>
 </body>
